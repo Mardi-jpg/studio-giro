@@ -1,0 +1,23 @@
+# Ogni 5 minuti chiede a Studio di pubblicare i contenuti social programmati
+# dall'app Agensia (il piano di hosting non ha il cron). GitHub può ritardare
+# i giri di qualche minuto: va bene così.
+name: giro
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: giro
+  cancel-in-progress: false
+jobs:
+  giro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Giro di pubblicazione
+        env:
+          KEY: ${{ secrets.STUDIO_GIRO_KEY }}
+        run: |
+          curl -fsS -X POST --max-time 120 --retry 2 --retry-delay 10 \
+            -H "X-Studio-Giro: $KEY" \
+            https://studio.sasciaiannetti.it/social/giro.php
